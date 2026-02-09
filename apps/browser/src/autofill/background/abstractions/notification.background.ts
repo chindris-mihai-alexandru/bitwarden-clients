@@ -57,7 +57,7 @@ interface AddUnlockVaultQueueMessage extends NotificationQueueMessage {
 
 interface AtRiskPasswordQueueMessage extends NotificationQueueMessage {
   type: "at-risk-password";
-  organizationName: string;
+  organizationName?: string;
   passwordChangeUri?: string;
 }
 
