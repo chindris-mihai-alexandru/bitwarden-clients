@@ -122,6 +122,7 @@ export const DESKTOP_SETTINGS_DISK = new StateDefinition("desktopSettings", "dis
 export const ENVIRONMENT_DISK = new StateDefinition("environment", "disk");
 export const ENVIRONMENT_MEMORY = new StateDefinition("environment", "memory");
 export const IPC_MEMORY = new StateDefinition("interProcessCommunication", "memory");
+export const REMOTE_ACCESS_DISK = new StateDefinition("remoteAccess", "disk");
 export const POPUP_VIEW_MEMORY = new StateDefinition("popupView", "memory", {
   browser: "memory-large-object",
 });

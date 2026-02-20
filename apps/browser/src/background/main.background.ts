@@ -150,6 +150,13 @@ import { IpcService, IpcSessionRepository } from "@bitwarden/common/platform/ipc
 import { Message, MessageListener, MessageSender } from "@bitwarden/common/platform/messaging";
 // eslint-disable-next-line no-restricted-imports -- Used for dependency creation
 import { SubjectMessageSender } from "@bitwarden/common/platform/messaging/internal";
+import {
+  DefaultRemoteAccessIdentityService,
+  DefaultRemoteAccessService,
+  RemoteAccessIdentityService,
+  RemoteAccessService,
+  RemoteAccessSessionStoreService,
+} from "@bitwarden/common/platform/remote-access";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 // eslint-disable-next-line no-restricted-imports -- Needed for service creation
 import {
@@ -489,6 +496,10 @@ export default class MainBackground {
 
   ipcContentScriptManagerService: IpcContentScriptManagerService;
   ipcService: IpcService;
+
+  remoteAccessIdentityService: RemoteAccessIdentityService;
+  remoteAccessSessionStoreService: RemoteAccessSessionStoreService;
+  remoteAccessService: RemoteAccessService;
 
   badgeService: BadgeService;
   authStatusBadgeUpdaterService: AuthStatusBadgeUpdaterService;
@@ -1547,6 +1558,18 @@ export default class MainBackground {
       this.platformUtilsService,
       this.logService,
       ipcSessionRepository,
+    );
+
+    // Remote access (trusted device) services
+    this.remoteAccessIdentityService = new DefaultRemoteAccessIdentityService(this.stateProvider);
+    this.remoteAccessSessionStoreService = new RemoteAccessSessionStoreService(this.stateProvider);
+    // TODO: Replace placeholder proxy URL with environment config
+    const remoteAccessProxyUrl = "wss://rat-proxy.bitwarden.com";
+    this.remoteAccessService = new DefaultRemoteAccessService(
+      remoteAccessProxyUrl,
+      this.remoteAccessIdentityService,
+      this.remoteAccessSessionStoreService,
+      this.logService,
     );
 
     this.endUserNotificationService = new DefaultEndUserNotificationService(

@@ -122,6 +122,13 @@ import { Message, MessageListener, MessageSender } from "@bitwarden/common/platf
 // eslint-disable-next-line no-restricted-imports -- Used for dependency injection
 import { SubjectMessageSender } from "@bitwarden/common/platform/messaging/internal";
 import { flagEnabled } from "@bitwarden/common/platform/misc/flags";
+import {
+  DefaultRemoteAccessIdentityService,
+  DefaultRemoteAccessService,
+  RemoteAccessIdentityService,
+  RemoteAccessService,
+  RemoteAccessSessionStoreService,
+} from "@bitwarden/common/platform/remote-access";
 import { TaskSchedulerService } from "@bitwarden/common/platform/scheduling";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
 import { ConsoleLogService } from "@bitwarden/common/platform/services/console-log.service";
@@ -790,6 +797,28 @@ const safeProviders: SafeProvider[] = [
     provide: AUTO_CONFIRM_NUDGE_SERVICE as SafeInjectionToken<AutoConfirmNudgeService>,
     useClass: AutoConfirmNudgeService,
     deps: [StateProvider, AutomaticUserConfirmationService],
+  }),
+  safeProvider({
+    provide: RemoteAccessIdentityService,
+    useFactory: (stateProvider: StateProvider) =>
+      new DefaultRemoteAccessIdentityService(stateProvider),
+    deps: [StateProvider],
+  }),
+  safeProvider({
+    provide: RemoteAccessService,
+    useFactory: (stateProvider: StateProvider, logService: LogService) => {
+      const identityService = new DefaultRemoteAccessIdentityService(stateProvider);
+      const sessionStoreService = new RemoteAccessSessionStoreService(stateProvider);
+      // TODO: Replace placeholder proxy URL with environment config
+      const proxyUrl = "wss://rat-proxy.bitwarden.com";
+      return new DefaultRemoteAccessService(
+        proxyUrl,
+        identityService,
+        sessionStoreService,
+        logService,
+      );
+    },
+    deps: [StateProvider, LogService],
   }),
 ];
 
